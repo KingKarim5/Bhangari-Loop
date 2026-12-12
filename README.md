@@ -41,6 +41,7 @@ Honest labelling is a competition rule, so here it is plainly.
 - "Earn more before pickup" tips with the extra ৳ per kg and an "up to" total, computed from the rate board.
 - Light and dark themes (navbar switch; follows the device setting on first visit).
 - Booking with area, address note, day and slot.
+- **Today's earnings** (collector view): a bhangariwala works day to day, so the collector page shows today's money. *Paid to households* comes straight from the collector's weighed receipts. *Shop pays* and *You keep* are **estimates** using **sample scrap-shop rates** (labelled as such), so the collector sees the margin per material and which material pays best per kg. A 7-day bar chart shows what was kept each working day (sample days are hatched; a table version is there for screen readers).
 - **Scrap skyline 3D map** (collector view): each open pile is a 3D tower on a real Dhaka map, stacked by material (taller = more kg). Tap a tower for details and Accept; accepted stops get numbers and a route line from the collector's base; "Fly my route" tours the stops in 3D. Piles are drawn at an **approximate spot** in their neighbourhood, never at the address.
 - Collector view: ranked pickups with reasons, batching, accept / release, Google Maps navigation link, route order, daily briefing.
 - Weigh-in → receipt with per-material kg × rate, fairness check, confirm / dispute, print.
@@ -52,6 +53,7 @@ Honest labelling is a competition rule, so here it is plainly.
 - Real accounts, phone verification and a shared database (this build stores data in the browser's local storage).
 - SMS / WhatsApp notifications to collectors.
 - bKash / Nagad payment records on the receipt.
+- Real scrap-shop (depot) rates for the earnings estimate, confirmed with local shops.
 - Rate board updated by verified local collectors (current rates are **sample rates**, labelled as such).
 - Turn-by-turn routing and real GPS positions (today: approximate map spots, route order and a Google Maps link).
 

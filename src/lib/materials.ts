@@ -27,6 +27,11 @@ export interface Material {
   bn: string;
   /** Sample price in BDT per kg (low end, high end). */
   ratePerKg: [number, number];
+  /**
+   * Sample price per kg a scrap shop (bhangari dokan) pays the collector.
+   * Used only for the collector's estimated earnings; always labelled as an estimate.
+   */
+  shopRatePerKg: number;
   /** Short tip on how to get a better price. */
   tipEn: string;
   tipBn: string;
@@ -45,6 +50,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Newspaper",
     bn: "পুরনো পত্রিকা",
     ratePerKg: [25, 32],
+    shopRatePerKg: 38,
     tipEn: "Keep it dry and folded flat. Wet paper sells for less.",
     tipBn: "শুকনো ও ভাঁজ করে রাখুন। ভেজা কাগজের দাম কম।",
     color: "#C9A66B",
@@ -55,6 +61,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Books & office paper",
     bn: "বই-খাতা ও অফিস কাগজ",
     ratePerKg: [16, 22],
+    shopRatePerKg: 27,
     tipEn: "Remove plastic covers and spiral bindings.",
     tipBn: "প্লাস্টিকের মলাট ও স্পাইরাল খুলে ফেলুন।",
     color: "#B08D57",
@@ -65,6 +72,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Cardboard",
     bn: "কার্টন / কার্ডবোর্ড",
     ratePerKg: [12, 18],
+    shopRatePerKg: 22,
     tipEn: "Flatten boxes and remove tape. Greasy pizza boxes don't sell.",
     tipBn: "বাক্স চ্যাপ্টা করুন, টেপ খুলুন। তেলচিটে বাক্স বিক্রি হয় না।",
     color: "#A47148",
@@ -75,6 +83,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Plastic bottles (PET)",
     bn: "প্লাস্টিকের বোতল",
     ratePerKg: [25, 35],
+    shopRatePerKg: 42,
     tipEn: "Empty and crush them. Caps can stay on.",
     tipBn: "খালি করে চেপে রাখুন। ঢাকনা থাকলেও চলবে।",
     color: "#2E86AB",
@@ -85,6 +94,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Hard plastic (buckets, chairs)",
     bn: "শক্ত প্লাস্টিক (বালতি, চেয়ার)",
     ratePerKg: [18, 26],
+    shopRatePerKg: 32,
     tipEn: "Separate from soft bags. Thin polythene usually doesn't sell.",
     tipBn: "পলিথিন আলাদা রাখুন। পাতলা পলিথিন সাধারণত বিক্রি হয় না।",
     color: "#3D9BC1",
@@ -95,6 +105,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Iron & steel",
     bn: "লোহা ও স্টিল",
     ratePerKg: [40, 55],
+    shopRatePerKg: 62,
     tipEn: "Remove wood or plastic parts to get the full metal rate.",
     tipBn: "কাঠ বা প্লাস্টিকের অংশ খুললে পুরো দাম পাবেন।",
     color: "#6B7A86",
@@ -105,6 +116,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Aluminium (cans, pots)",
     bn: "অ্যালুমিনিয়াম (ক্যান, হাঁড়ি)",
     ratePerKg: [120, 160],
+    shopRatePerKg: 185,
     tipEn: "Crush cans and keep them separate from iron.",
     tipBn: "ক্যান চেপে রাখুন, লোহা থেকে আলাদা রাখুন।",
     color: "#94A3B0",
@@ -115,6 +127,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Copper & brass",
     bn: "তামা ও পিতল",
     ratePerKg: [550, 750],
+    shopRatePerKg: 820,
     tipEn: "Strip wire insulation if you can — bare copper pays most.",
     tipBn: "তারের প্লাস্টিক ছাড়ালে তামার দাম সবচেয়ে বেশি।",
     color: "#B87333",
@@ -125,6 +138,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "Glass bottles",
     bn: "কাচের বোতল",
     ratePerKg: [2, 5],
+    shopRatePerKg: 7,
     tipEn: "Whole bottles only. Broken glass usually doesn't sell.",
     tipBn: "শুধু আস্ত বোতল। ভাঙা কাচ সাধারণত বিক্রি হয় না।",
     color: "#3BA99C",
@@ -135,6 +149,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
     en: "E-waste (old electronics)",
     bn: "ই-বর্জ্য (পুরনো ইলেকট্রনিক্স)",
     ratePerKg: [30, 80],
+    shopRatePerKg: 95,
     tipEn: "Keep devices whole. Remove batteries and hand them in separately.",
     tipBn: "যন্ত্র আস্ত রাখুন। ব্যাটারি আলাদা করে দিন।",
     color: "#6D597A",

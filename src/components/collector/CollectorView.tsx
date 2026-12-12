@@ -26,6 +26,12 @@ const ScrapMap = dynamic(() => import("@/components/collector/ScrapMap"), {
   loading: () => <div className="h-[380px] animate-pulse rounded-2xl bg-paper-2 ring-1 ring-line sm:h-[460px]" />,
 });
 
+// Reads the current date, so it renders in the browser only.
+const EarningsCard = dynamic(() => import("@/components/collector/EarningsCard"), {
+  ssr: false,
+  loading: () => <div className="mb-8 h-[420px] animate-pulse rounded-2xl bg-paper-2 ring-1 ring-line" />,
+});
+
 export function CollectorView() {
   const { t, lang } = useT();
   const state = useAppState();
@@ -113,6 +119,11 @@ export function CollectorView() {
           )}
         </div>
       </Card>
+
+      {/* The day's money: paid out, shop value, what the collector keeps */}
+      <div className="mb-8">
+        <EarningsCard collectorId={collector.id} />
+      </div>
 
       {/* 3D map of nearby piles */}
       <section className="mb-8" aria-labelledby="map-h">
