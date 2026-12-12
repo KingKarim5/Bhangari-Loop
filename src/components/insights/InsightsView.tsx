@@ -82,7 +82,7 @@ export function InsightsView() {
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-semibold">{MATERIALS[c.material][lang]}</div>
                         <div className="text-xs text-ink-soft">
-                          {text} · {t("fromN", { n: c.samples })}
+                          {text} · {c.samples === 1 ? t("fromOne") : t("fromN", { n: c.samples })}
                         </div>
                       </div>
                       <span

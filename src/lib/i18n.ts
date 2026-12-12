@@ -246,6 +246,8 @@ const DICT = {
   factorDown: { en: "AI over-guesses — weights lowered {pct}%", bn: "এআই বেশি অনুমান করে — ওজন {pct}% কমানো হয়" },
   factorOk: { en: "AI is about right", bn: "এআই প্রায় ঠিক" },
   fromN: { en: "from {n} weighings", bn: "{n}টি ওজন থেকে" },
+  fromOne: { en: "from 1 weighing", bn: "১টি ওজন থেকে" },
+  photoNeedsAi: { en: "Photo needs AI — use Type or add by hand", bn: "ছবির জন্য এআই লাগে — লিখুন বা হাতে যোগ করুন" },
   noPairs: { en: "No verified pickups yet. Complete one in the collector view to see it here.", bn: "এখনো যাচাই করা পিকআপ নেই। সংগ্রাহক ভিউতে একটি সম্পন্ন করলে এখানে দেখাবে।" },
   howItWorks: { en: "How the calibration works", bn: "ক্যালিব্রেশন যেভাবে কাজ করে" },
   howItWorksText: {

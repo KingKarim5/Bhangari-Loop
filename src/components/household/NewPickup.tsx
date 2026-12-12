@@ -710,8 +710,13 @@ function PhotoPicker({ busy, thumb, onPick, disabled }: { busy: boolean; thumb?:
         htmlFor="photo-input"
         className={cn(
           "group relative flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-dashed border-ink/25 bg-[repeating-linear-gradient(135deg,transparent_0_14px,rgba(0,0,0,0.025)_14px_28px)] p-6 text-center transition hover:border-scrap hover:bg-scrap-soft/40",
-          (busy || disabled) && "pointer-events-none opacity-70",
+          busy && "pointer-events-none opacity-70",
+          disabled && !busy && "cursor-not-allowed border-ink/15 opacity-60 grayscale hover:border-ink/15 hover:bg-transparent",
         )}
+        aria-disabled={disabled || busy}
+        onClick={(e) => {
+          if (disabled || busy) e.preventDefault();
+        }}
       >
         {thumb && busy && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -734,8 +739,12 @@ function PhotoPicker({ busy, thumb, onPick, disabled }: { busy: boolean; thumb?:
           </div>
         ) : (
           <>
-            <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-3xl text-paper transition group-hover:scale-105 group-hover:bg-scrap">📷</span>
-            <span className={buttonClass("accent", "md", "pointer-events-none")}>{t("photoCta")}</span>
+            <span className={cn("grid h-16 w-16 place-items-center rounded-2xl bg-ink text-3xl text-paper transition", !disabled && "group-hover:scale-105 group-hover:bg-scrap")}>📷</span>
+            {disabled ? (
+              <span className="rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink-soft">{t("photoNeedsAi")}</span>
+            ) : (
+              <span className={buttonClass("accent", "md", "pointer-events-none")}>{t("photoCta")}</span>
+            )}
             <span className="max-w-sm text-xs text-ink-soft">{t("photoHint")}</span>
           </>
         )}
