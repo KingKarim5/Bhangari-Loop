@@ -24,8 +24,19 @@ const DICT = {
     en: "Prototype: data is saved on this device only. Sample records are marked.",
     bn: "প্রোটোটাইপ: তথ্য শুধু এই ডিভাইসে থাকে। নমুনা তথ্য চিহ্নিত করা আছে।",
   },
-  resetDemo: { en: "Reset demo data", bn: "ডেমো তথ্য রিসেট" },
-  resetConfirm: { en: "Reset all demo data on this device?", bn: "এই ডিভাইসের সব ডেমো তথ্য রিসেট করবেন?" },
+  resetDemo: { en: "Start the demo over", bn: "ডেমো আবার শুরু করুন" },
+  resetTitle: { en: "Start the demo over?", bn: "ডেমো আবার শুরু করবেন?" },
+  resetOnlyHere: {
+    en: "This only changes this browser. Nobody else's view of the app is affected, and nothing is deleted from the server.",
+    bn: "এটি শুধু এই ব্রাউজারে বদলায়। অন্য কারো অ্যাপ বদলাবে না, আর সার্ভার থেকে কিছু মুছবে না।",
+  },
+  resetWhat: {
+    en: "The starting sample pickups come back, and pickups you made on this device are cleared.",
+    bn: "শুরুর নমুনা পিকআপগুলো ফিরে আসবে, আর এই ডিভাইসে আপনার বানানো পিকআপগুলো মুছে যাবে।",
+  },
+  resetKeep: { en: "Keep my data", bn: "আমার তথ্য রাখুন" },
+  resetGo: { en: "Start over", bn: "আবার শুরু" },
+  resetDone: { en: "Demo restarted with fresh sample data", bn: "নতুন নমুনা তথ্য দিয়ে ডেমো আবার শুরু হয়েছে" },
 
   // landing
   heroKicker: { en: "Dhaka's scrap, priced in the open", bn: "ঢাকার ভাঙারি, খোলাখুলি দামে" },

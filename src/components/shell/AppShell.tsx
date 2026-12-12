@@ -4,12 +4,13 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { LogoMark } from "@/components/brand/Logo";
-import { Toaster } from "@/components/kit";
+import { Btn, Modal, Toaster } from "@/components/kit";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { useT, type TKey } from "@/lib/i18n";
 import { actions, useAppState } from "@/lib/store";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 
@@ -153,6 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function Footer() {
   const { t } = useT();
+  const [confirmReset, setConfirmReset] = useState(false);
   return (
     <footer className="mt-10 border-t border-line bg-paper-2/60 pb-24 md:pb-0">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.3fr_1fr]">
@@ -167,13 +169,39 @@ function Footer() {
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-ink-soft">
             <span>{t("prototypeNote")}</span>
             <button
-              onClick={() => {
-                if (window.confirm(t("resetConfirm"))) actions.resetDemo();
-              }}
+              type="button"
+              onClick={() => setConfirmReset(true)}
               className="rounded-lg border border-line bg-card px-2.5 py-1 font-semibold text-ink hover:bg-paper"
             >
-              {t("resetDemo")}
+              ↺ {t("resetDemo")}
             </button>
+            <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title={t("resetTitle")}>
+              <ul className="space-y-2 text-sm">
+                <li className="flex gap-2">
+                  <span aria-hidden="true">🔒</span>
+                  <span>{t("resetOnlyHere")}</span>
+                </li>
+                <li className="flex gap-2">
+                  <span aria-hidden="true">↺</span>
+                  <span>{t("resetWhat")}</span>
+                </li>
+              </ul>
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <Btn variant="outline" onClick={() => setConfirmReset(false)}>
+                  {t("resetKeep")}
+                </Btn>
+                <Btn
+                  variant="accent"
+                  onClick={() => {
+                    actions.resetDemo();
+                    setConfirmReset(false);
+                    toast(t("resetDone"));
+                  }}
+                >
+                  {t("resetGo")}
+                </Btn>
+              </div>
+            </Modal>
           </div>
         </div>
         <div className="flex flex-col gap-3 md:items-end">

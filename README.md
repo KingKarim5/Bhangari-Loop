@@ -56,7 +56,7 @@ Honest labelling is a competition rule, so here it is plainly.
 - Turn-by-turn routing and real GPS positions (today: approximate map spots, route order and a Google Maps link).
 
 ### Sample data
-The app starts with **sample households, collectors and past pickups** so the flow can be shown end to end. Everything sample is marked with a **Sample** badge, and the AI accuracy page has a switch to hide it. "Reset demo" in the footer restores the starting state.
+The app starts with **sample households, collectors and past pickups** so the flow can be shown end to end. Everything sample is marked with a **Sample** badge, and the AI accuracy page has a switch to hide it. "Start the demo over" in the footer restores the starting state **in that browser only** (after a confirmation); it never affects other visitors.
 
 ## How AI is used (and where it is not)
 
