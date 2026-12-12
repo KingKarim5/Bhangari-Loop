@@ -11,6 +11,7 @@ import Magnet from "@/components/reactbits/Magnet";
 import RotatingText from "@/components/reactbits/RotatingText";
 import { Card, MaterialDot, Pill, SectionTitle, SparkIcon, buttonClass } from "@/components/kit";
 import { Reveal, Spotlight, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { LoopEngine } from "@/components/landing/LoopEngine";
 import { MATERIAL_IDS } from "@/lib/materials";
 import { accuracySeries, meanError } from "@/lib/calibration";
 import { useT, type TKey } from "@/lib/i18n";
@@ -55,7 +56,7 @@ export function Landing() {
               <h1 className="font-display text-[2.35rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.6rem]">
                 <BlurText key={lang} text={t("heroTitle")} animateBy="words" delay={60} direction="bottom" className="flex flex-wrap" />
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-night/75">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-night/75 sm:min-h-[5em]">
                 {lang === "en" ? (
                   <>
                     Snap a photo or just say it in Bangla. AI lists your{" "}
@@ -178,34 +179,10 @@ export function Landing() {
         )}
       </section>
 
-      {/* ----------------------- BUILT vs PLANNED ------------------------- */}
-      <section className="mx-auto max-w-6xl px-4 pt-20">
-        <SectionTitle kicker="04" title={t("builtTitle")} />
-        <Reveal className="grid gap-4 md:grid-cols-2">
-          <Card className="bg-gradient-to-br from-leaf-soft/70 via-card to-card p-6">
-            <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-leaf">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-leaf text-sm text-white">✓</span> {t("builtWorks")}
-            </h3>
-            <ul className="space-y-2">
-              {(["w1", "w2", "w3", "w4", "w5", "w6", "w7"] as TKey[]).map((k) => (
-                <li key={k} className="flex gap-2 text-[15px]">
-                  <span className="text-leaf">●</span> {t(k)}
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card className="border-dashed bg-paper-2/40 p-6">
-            <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-ink-soft">
-              <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-dashed border-ink-soft text-sm">…</span> {t("builtPlanned")}
-            </h3>
-            <ul className="space-y-2">
-              {(["p1", "p2", "p3", "p4", "p5"] as TKey[]).map((k) => (
-                <li key={k} className="flex gap-2 text-[15px] text-ink-soft">
-                  <span>○</span> {t(k)}
-                </li>
-              ))}
-            </ul>
-          </Card>
+      {/* ---------------------- THE LOOP ENGINE ---------------------------- */}
+      <section className="mx-auto max-w-7xl px-3 pt-20">
+        <Reveal>
+          <LoopEngine />
         </Reveal>
       </section>
     </div>
