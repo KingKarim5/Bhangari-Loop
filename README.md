@@ -41,6 +41,7 @@ Honest labelling is a competition rule, so here it is plainly.
 - "Earn more before pickup" tips with the extra ৳ per kg and an "up to" total, computed from the rate board.
 - Light and dark themes (navbar switch; follows the device setting on first visit).
 - Booking with area, address note, day and slot.
+- **Scrap skyline 3D map** (collector view): each open pile is a 3D tower on a real Dhaka map, stacked by material (taller = more kg). Tap a tower for details and Accept; accepted stops get numbers and a route line from the collector's base; "Fly my route" tours the stops in 3D. Piles are drawn at an **approximate spot** in their neighbourhood, never at the address.
 - Collector view: ranked pickups with reasons, batching, accept / release, Google Maps navigation link, route order, daily briefing.
 - Weigh-in → receipt with per-material kg × rate, fairness check, confirm / dispute, print.
 - Calibration loop: every verified weighing adjusts future photo estimates per material, shown on the **AI accuracy** page with a chart and a table view.
@@ -52,7 +53,7 @@ Honest labelling is a competition rule, so here it is plainly.
 - SMS / WhatsApp notifications to collectors.
 - bKash / Nagad payment records on the receipt.
 - Rate board updated by verified local collectors (current rates are **sample rates**, labelled as such).
-- Map view and turn-by-turn routing (today: route order + Maps link).
+- Turn-by-turn routing and real GPS positions (today: approximate map spots, route order and a Google Maps link).
 
 ### Sample data
 The app starts with **sample households, collectors and past pickups** so the flow can be shown end to end. Everything sample is marked with a **Sample** badge, and the AI accuracy page has a switch to hide it. "Reset demo" in the footer restores the starting state.
@@ -124,4 +125,4 @@ tests/                 unit tests (Vitest)
 ```
 
 ## Licence & credits
-React Bits components are MIT-licensed (© David Haz). Fonts: Bricolage Grotesque and Hind Siliguri (Google Fonts, OFL).
+React Bits components are MIT-licensed (© David Haz). 3D map: MapLibre GL JS (BSD-3-Clause) with free OpenFreeMap tiles — map data © OpenStreetMap contributors (no map API key needed). Fonts: Bricolage Grotesque and Hind Siliguri (Google Fonts, OFL).

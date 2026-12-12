@@ -326,3 +326,48 @@
     background: white !important;
   }
 }
+
+/* ---------- Scrap skyline map markers ---------- */
+.scrap-map-you {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.scrap-map-you span {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  background: #17150f;
+  color: #f4eee2;
+  padding: 4px 10px;
+  font: 700 12px/1 var(--font-sans, system-ui);
+  box-shadow: 0 0 0 3px #f4eee2, 0 6px 16px rgb(0 0 0 / 0.35);
+}
+.scrap-map-you::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  background: #e8561c;
+  opacity: 0.35;
+  animation: scrap-ping 1.8s ease-out infinite;
+}
+.scrap-map-stop {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #1d7a4c;
+  color: #fff;
+  font: 800 13px/1 var(--font-sans, system-ui);
+  box-shadow: 0 0 0 3px #fff, 0 6px 14px rgb(0 0 0 / 0.35);
+}
+@keyframes scrap-ping {
+  from { transform: scale(0.6); opacity: 0.5; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrap-map-you::before { animation: none; }
+}
+.maplibregl-ctrl-attrib { font-size: 10px; }

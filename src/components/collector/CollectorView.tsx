@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { Btn, Card, MaterialDot, Modal, SampleBadge, buttonClass, PageTitle } from "@/components/kit";
 import { motion } from "motion/react";
@@ -18,6 +19,12 @@ import { actions, useAppState } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import type { PickupRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+// The map reads `window` when imported, so it loads in the browser only, in its own bundle.
+const ScrapMap = dynamic(() => import("@/components/collector/ScrapMap"), {
+  ssr: false,
+  loading: () => <div className="h-[380px] animate-pulse rounded-2xl bg-paper-2 ring-1 ring-line sm:h-[460px]" />,
+});
 
 export function CollectorView() {
   const { t, lang } = useT();
@@ -106,6 +113,20 @@ export function CollectorView() {
           )}
         </div>
       </Card>
+
+      {/* 3D map of nearby piles */}
+      <section className="mb-8" aria-labelledby="map-h">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="map-h" className="flex items-center gap-2 font-display text-xl font-bold">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-scrap to-[#f2a33a] text-base text-white shadow">🏙</span>
+              {t("mapTitle")}
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-ink-soft">{t("mapSub")}</p>
+          </div>
+        </div>
+        <ScrapMap open={ranked} route={route} base={collector.base} onAccept={accept} />
+      </section>
 
       {/* Tabs on mobile, two columns on desktop */}
       <div className="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-paper-2 p-1.5 lg:hidden" role="tablist">
