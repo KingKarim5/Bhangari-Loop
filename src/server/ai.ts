@@ -2,6 +2,7 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { MATERIAL_IDS, MATERIALS } from "@/lib/materials";
@@ -10,19 +11,39 @@ import { MATERIAL_IDS, MATERIALS } from "@/lib/materials";
  * Server-only AI layer. The API key never leaves the server, the model's raw
  * text is never sent to the browser, and every result is schema-validated and
  * sanity-checked before the UI sees it.
+ *
+ * Two providers, chosen by which key is set on the server:
+ * - GEMINI_API_KEY    -> Google Gemini (has a free tier; the default for this prototype)
+ * - ANTHROPIC_API_KEY -> Anthropic Claude (paid)
+ * If both are set, Gemini is used.
  */
 
-const MODEL = "claude-opus-5-5";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+const CLAUDE_MODEL = "claude-opus-5-5";
 
-export function aiConfigured(): boolean {
-  if (process.env.AI_DISABLED === "1") return false;
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+type Provider = "gemini" | "claude";
+
+function provider(): Provider | null {
+  if (process.env.AI_DISABLED === "1") return null;
+  if (process.env.GEMINI_API_KEY) return "gemini";
+  if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) return "claude";
+  return null;
 }
 
-let client: Anthropic | null = null;
-function getClient(): Anthropic {
-  client ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
-  return client;
+export function aiConfigured(): boolean {
+  return provider() !== null;
+}
+
+let claude: Anthropic | null = null;
+function getClaude(): Anthropic {
+  claude ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
+  return claude;
+}
+
+let gemini: GoogleGenAI | null = null;
+function getGemini(): GoogleGenAI {
+  gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 45_000 } });
+  return gemini;
 }
 
 /* ----------------------------- output schemas ----------------------------- */
@@ -203,34 +224,82 @@ export function rateLimited(clientKey: string): boolean {
 
 export class AiUnavailableError extends Error {}
 
-async function callModel<S extends z.ZodType>(
-  system: string,
-  content: Anthropic.Beta.BetaContentBlockParam[],
-  schema: S,
-): Promise<z.infer<S>> {
+interface ModelInput {
+  text: string;
+  image?: { base64: string; mediaType: "image/jpeg" | "image/png" | "image/webp" };
+}
+
+async function callModel<S extends z.ZodType>(system: string, input: ModelInput, schema: S): Promise<z.infer<S>> {
+  const which = provider();
+  if (!which) throw new AiUnavailableError("AI not configured");
   try {
-    const response = await getClient().beta.messages.parse({
-      model: MODEL,
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system,
-      output_config: { effort: "low", format: betaZodOutputFormat(schema) },
-      messages: [{ role: "user", content }],
-    });
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
-      throw new AiUnavailableError("no usable output");
-    }
-    return response.parsed_output as z.infer<S>;
+    return which === "gemini" ? await callGemini(system, input, schema) : await callClaude(system, input, schema);
   } catch (error) {
     // Log the failure type only; never log user content or echo errors to the client.
-    if (error instanceof Anthropic.RateLimitError) console.error("[ai] rate limited by provider");
+    if (error instanceof ApiError) console.error(`[ai] gemini error ${error.status}`);
+    else if (error instanceof Anthropic.RateLimitError) console.error("[ai] rate limited by provider");
     else if (error instanceof Anthropic.AuthenticationError) console.error("[ai] authentication failed");
     else if (error instanceof Anthropic.APIConnectionError) console.error("[ai] connection failed");
     else if (error instanceof Anthropic.APIError) console.error(`[ai] api error ${error.status}`);
     else if (!(error instanceof AiUnavailableError)) console.error("[ai] unexpected failure");
     throw new AiUnavailableError("AI unavailable");
   }
+}
+
+/** JSON Schema for Gemini's structured output, built from the same zod schema used to validate. */
+function jsonSchemaFor(schema: z.ZodType): unknown {
+  const js = z.toJSONSchema(schema) as Record<string, unknown>;
+  delete js.$schema;
+  return js;
+}
+
+async function callGemini<S extends z.ZodType>(system: string, input: ModelInput, schema: S): Promise<z.infer<S>> {
+  const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
+  if (input.image) parts.push({ inlineData: { mimeType: input.image.mediaType, data: input.image.base64 } });
+  parts.push({ text: input.text });
+  const response = await getGemini().models.generateContent({
+    model: GEMINI_MODEL,
+    contents: [{ role: "user", parts }],
+    config: {
+      systemInstruction: system,
+      responseMimeType: "application/json",
+      responseJsonSchema: jsonSchemaFor(schema),
+      maxOutputTokens: 4000,
+    },
+  });
+  const text = response.text;
+  if (!text) throw new AiUnavailableError("no usable output");
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new AiUnavailableError("invalid JSON");
+  }
+  // The same zod schema checks Gemini's answer before anything reaches the browser.
+  const parsed = schema.safeParse(json);
+  if (!parsed.success) throw new AiUnavailableError("schema mismatch");
+  return parsed.data;
+}
+
+async function callClaude<S extends z.ZodType>(system: string, input: ModelInput, schema: S): Promise<z.infer<S>> {
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+  if (input.image) {
+    content.push({ type: "image", source: { type: "base64", media_type: input.image.mediaType, data: input.image.base64 } });
+  }
+  content.push({ type: "text", text: input.text });
+  const response = await getClaude().beta.messages.parse({
+    model: CLAUDE_MODEL,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system,
+    output_config: { effort: "low", format: betaZodOutputFormat(schema) },
+    messages: [{ role: "user", content }],
+  });
+  if (response.stop_reason === "refusal" || !response.parsed_output) {
+    throw new AiUnavailableError("no usable output");
+  }
+  return response.parsed_output as z.infer<S>;
 }
 
 export async function analyzePhoto(
@@ -242,10 +311,7 @@ export async function analyzePhoto(
   if (cached) return cached;
   const raw = await callModel(
     PHOTO_SYSTEM,
-    [
-      { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-      { type: "text", text: "Identify the sellable scrap in this photo." },
-    ],
+    { image: { base64, mediaType }, text: "Identify the sellable scrap in this photo." },
     PhotoSchema,
   );
   const items = raw.isScrap ? sanitizeItems(raw.items) : [];
@@ -265,11 +331,7 @@ export async function parseRequestText(text: string): Promise<TextResult> {
   const key = hashKey("text", normalized.toLowerCase());
   const cached = cacheGet<TextResult>(key);
   if (cached) return cached;
-  const raw = await callModel(
-    TEXT_SYSTEM,
-    [{ type: "text", text: `<request>\n${normalized}\n</request>` }],
-    TextSchema,
-  );
+  const raw = await callModel(TEXT_SYSTEM, { text: `<request>\n${normalized}\n</request>` }, TextSchema);
   const items = sanitizeItems(raw.items);
   const result: TextResult = {
     ...raw,

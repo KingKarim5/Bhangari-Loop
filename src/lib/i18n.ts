@@ -276,7 +276,7 @@ const DICT = {
   // footer
   footerTeam: { en: "Built by Team Diatomic for the TechArenaX Vibe Coding Challenge, Season 01.", bn: "টিম ডায়াটমিক তৈরি করেছে — টেকঅ্যারেনাএক্স ভাইব কোডিং চ্যালেঞ্জ, সিজন ০১-এর জন্য।" },
   footerTheme: { en: "Theme 02 · Connect Communities — Civic Services & Local Solutions, Environment & Responsible Living", bn: "থিম ০২ · কানেক্ট কমিউনিটিজ — সিভিক সার্ভিস ও স্থানীয় সমাধান, পরিবেশ ও দায়িত্বশীল জীবনযাপন" },
-  footerAi: { en: "AI in the product: Claude (vision + language) via a server-side API. Prices are never set by AI.", bn: "অ্যাপের ভেতরের এআই: সার্ভার-সাইড এপিআই-এর মাধ্যমে Claude (ছবি ও ভাষা)। দাম কখনো এআই ঠিক করে না।" },
+  footerAi: { en: "AI in the product: Google Gemini (vision + language) via a server-side API. Prices are never set by AI.", bn: "অ্যাপের ভেতরের এআই: সার্ভার-সাইড এপিআই-এর মাধ্যমে Google Gemini (ছবি ও ভাষা)। দাম কখনো এআই ঠিক করে না।" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type TKey = keyof typeof DICT;

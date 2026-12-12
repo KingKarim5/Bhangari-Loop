@@ -32,8 +32,8 @@ In Dhaka, households sell paper, bottles, cartons and metal to the *bhangariwala
 Honest labelling is a competition rule, so here it is plainly.
 
 ### ✅ Works in this build
-- Photo → material list with weight ranges (Claude vision, server-side).
-- Bangla / English / Banglish text → material list, plus day and slot if mentioned (Claude, server-side).
+- Photo → material list with weight ranges (Google Gemini vision, server-side).
+- Bangla / English / Banglish text → material list, plus day and slot if mentioned (Gemini, server-side).
 - Voice input through the browser's speech-to-text (Chrome / Edge / Android). The audio never reaches our server — only the text does.
 - Offline fallback: if AI is unavailable, a local keyword matcher (labelled **"Quick match (no AI)"**) still builds the list.
 - Every AI result is editable before booking; prices always come from the rate board.
@@ -62,10 +62,10 @@ The app starts with **sample households, collectors and past pickups** so the fl
 
 | Where | Model | What it does | Guard rails |
 |---|---|---|---|
-| Photo of scrap | Claude (`claude-opus-5-5`, vision) | Lists materials and a kg range for each, says **what it saw** for each item and **how sure** it is (low-confidence items are flagged "please check"); flags dirty items and things buyers won't take. | Structured output validated with Zod; materials limited to a fixed list; kg clamped; max 12 items; text inside the photo is treated as data, never as instructions. |
-| Typed / spoken request | Claude (`claude-opus-5-5`) | Extracts materials, kg ranges, day and slot from Bangla, English or Banglish. | Same schema checks; input limited to 500 characters and wrapped as data. |
-| "Earn more" tips | Claude (same calls) | Suggests up to 3 concrete sorting steps before pickup (e.g. pull clean newspaper out of mixed paper, strip copper wire from e-waste). | Tips must refer to listed items; **the ৳ gain is computed by the app from the rate board**, never by the AI. |
-| "Forgot something?" | Claude (text) | Adds items described later in plain words; they are merged into the existing list. | Same checks; offline keyword fallback. |
+| Photo of scrap | Google Gemini (`gemini-3.6-flash`, vision) | Lists materials and a kg range for each, says **what it saw** for each item and **how sure** it is (low-confidence items are flagged "please check"); flags dirty items and things buyers won't take. | Structured output validated with Zod; materials limited to a fixed list; kg clamped; max 12 items; text inside the photo is treated as data, never as instructions. |
+| Typed / spoken request | Google Gemini (`gemini-3.6-flash`) | Extracts materials, kg ranges, day and slot from Bangla, English or Banglish. | Same schema checks; input limited to 500 characters and wrapped as data. |
+| "Earn more" tips | Gemini (same calls) | Suggests up to 3 concrete sorting steps before pickup (e.g. pull clean newspaper out of mixed paper, strip copper wire from e-waste). | Tips must refer to listed items; **the ৳ gain is computed by the app from the rate board**, never by the AI. |
+| "Forgot something?" | Gemini (text) | Adds items described later in plain words; they are merged into the existing list. | Same checks; offline keyword fallback. |
 | Prices | **No AI** | Prices come from the open rate board only. | — |
 | Matching collectors | **No AI** | Transparent weighted score (distance 35, materials 30, slot 20, value 15) with reasons shown to the user. | — |
 | Calibration | **No AI** | Simple average of scale ÷ AI per material, blended with a neutral prior so one odd pickup can't swing it. | Factor clamped to 0.4–2.5. |
@@ -78,7 +78,9 @@ The app starts with **sample households, collectors and past pickups** so the fl
 - `AI_DISABLED=1` switches AI off; the app keeps working with the offline matcher.
 - Refusal handling: the model call checks for a refusal stop reason and uses the API's server-side fallback option.
 
-**AI tools used to build this:** Claude Code (Anthropic) for planning and writing code. UI animation components adapted from **React Bits** (Threads, BlurText, RotatingText, CountUp, ClickSpark, Magnet). In-product AI: Claude API.
+**AI tools used to build this:** Claude Code (Anthropic) for planning and writing code. UI animation components adapted from **React Bits** (Threads, BlurText, RotatingText, CountUp, ClickSpark, Magnet). In-product AI: Google Gemini API (free tier). The code can also use the Claude API instead if `ANTHROPIC_API_KEY` is set and `GEMINI_API_KEY` is not; the live demo uses Gemini.
+
+**Data note:** on Gemini's free tier, Google may use the photos and text sent to it to improve its products. Photos are re-encoded in the browser before upload, which removes location data; no names or addresses are sent to the AI.
 
 ## Run it locally
 
@@ -86,7 +88,7 @@ Requires Node.js 20+.
 
 ```bash
 npm install
-cp .env.example .env.local   # then put your key in ANTHROPIC_API_KEY
+cp .env.example .env.local   # then put your free Gemini key in GEMINI_API_KEY
 npm run dev                  # http://localhost:3000
 ```
 
@@ -101,7 +103,7 @@ npm run build
 
 ### Deploying (Vercel)
 1. Import the GitHub repository in Vercel.
-2. Add the environment variable `ANTHROPIC_API_KEY` (Production + Preview).
+2. Add the environment variable `GEMINI_API_KEY` (Production + Preview). Get a free key at https://aistudio.google.com/apikey.
 3. Deploy. No database or other services are needed.
 
 ## Demo access
